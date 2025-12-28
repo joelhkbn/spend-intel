@@ -23,7 +23,7 @@ export async function POST(req: Request) {
             // If AI already provided a category, try to match it, otherwise use categorizer
             let categoryId = catMap[item.category];
             if (!categoryId) {
-                const categoryName = categorizeTransaction(item.description);
+                const categoryName = await categorizeTransaction(userId, item.description);
                 categoryId = catMap[categoryName] || catMap['Uncategorized'];
             }
 
@@ -31,10 +31,10 @@ export async function POST(req: Request) {
 
             try {
                 await query(
-                    `INSERT INTO transactions (user_id, date, description, amount, category_id, transaction_hash)
-           VALUES ($1, $2, $3, $4, $5, $6)
+                    `INSERT INTO transactions (user_id, date, description, amount, category_id, transaction_hash, source)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
            ON CONFLICT (user_id, transaction_hash) DO NOTHING`,
-                    [userId, item.date, item.description, item.amount, categoryId, hash]
+                    [userId, item.date, item.description, item.amount, categoryId, hash, 'AI Vision']
                 );
                 results.push({ ...item, status: 'imported' });
             } catch (e) {
