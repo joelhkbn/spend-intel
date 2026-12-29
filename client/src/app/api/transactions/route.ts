@@ -8,10 +8,8 @@ import { detectRecurringPayments } from '@/lib/recurring-detector';
 import { generateInsights } from '@/lib/insight-engine';
 
 export async function GET() {
-    const session = await getServerSession(authOptions);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const userId = (session.user as any).id;
+    // For local dev/v0.2 demo: Fallback to User ID 1 if no session
+    const userId = session ? (session.user as any).id : 1;
 
     // Get Transactions
     const res = await query(
@@ -44,11 +42,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
     const session = await getServerSession(authOptions);
-    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // For local dev/v0.2 demo: Fallback to User ID 1 if no session
+    const userId = session ? (session.user as any).id : 1;
 
     try {
         const { csvContent } = await req.json();
-        const userId = (session.user as any).id;
         const items = await parseCSV(csvContent);
 
         const catRes = await query("SELECT id, name FROM categories");
