@@ -1,56 +1,36 @@
 # Spend Intel
 
-**Minimalist wealth intelligence.**
+Spend Intel is a personal spending tracker web app. Upload a bank transaction CSV or a screenshot of a bank statement, and it sorts transactions into categories and shows spending charts.
 
-Spend Intel is a premium, fast, and minimal personal spending intelligence app. It allows you to upload bank transactions or analyze spending graphs using AI to instantly gain insights into your wealth.
+For personal use, run locally. There is no hosted demo or release package yet.
 
-## ✨ Key Features
+## What it does
 
-- **Multi-Source Ingestion**:
-  - **CSV Upload**: Parse and normalize data from any flexible CSV format.
-  - **AI Vision Analysis**: Upload screenshots of bank statements, charts, or summaries. Powered by **Gemini 1.5 Flash**.
-- **Modern Dashboard**:
-  - **Category Breakdown**: Interactive donut charts for instant spending analysis.
-  - **Summary Metrics**: High-level view of total spend and top categories.
-  - **Interactive Table**: Searchable, paginated transaction history with CSV export support.
-- **Intelligent Engine**:
-  - **Auto-Categorization**: Deterministic rules engine mapping merchants to categories.
-  - **Deduplication**: Intelligent hashing to prevent duplicate transaction entries.
-- **Premium Design**: Sleek glassmorphism UI built with vanilla CSS for a high-end "iOS-style" feel.
+- Import transactions from CSV or a bank statement screenshot (Gemini vision).
+- Auto-categorize merchants with editable rules and skip duplicate transactions.
+- See spending by category, summary totals, recurring payments, and a searchable transaction table.
+- Export the transaction table to CSV.
 
-## 🛠 Tech Stack
+## Run locally
 
-- **Framework**: [Next.js 15+](https://nextjs.org/) (App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: Vanilla CSS (Custom Glassmorphism System)
-- **Database**: [PostgreSQL](https://www.postgresql.org/)
-- **Authentication**: [Auth.js (NextAuth)](https://next-auth.js.org/)
-- **AI**: [Google Gemini Pro Vision](https://ai.google.dev/)
-- **Charts**: [Chart.js](https://www.chartjs.org/)
+Requirements: Node.js 20.9+, PostgreSQL, and a Google Gemini API key.
 
-## 🚀 Getting Started
+1. Clone the repo and install dependencies:
 
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL instance
-- Google Gemini API Key
-
-### Installation
-
-1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/spend-intel.git
-   cd spend-intel
-   ```
-
-2. **Install dependencies**:
-   ```bash
+   git clone https://github.com/joelhkbn/spend-intel.git
+   cd spend-intel/client
    npm install
    ```
 
-3. **Set up Environment Variables**:
-   Create a `.env` file in the root directory:
+2. Create a PostgreSQL database, then apply the schema from the repo root:
+
+   ```bash
+   psql "$DATABASE_URL" -f schema.sql
+   ```
+
+3. Create `client/.env`:
+
    ```env
    DATABASE_URL="postgresql://user:password@localhost:5432/spend_intel"
    NEXTAUTH_SECRET="your-secret-here"
@@ -58,37 +38,22 @@ Spend Intel is a premium, fast, and minimal personal spending intelligence app. 
    GEMINI_API_KEY="your-gemini-api-key"
    ```
 
-4. **Initialize Database**:
-   Run the schema provided in `schema.sql` on your Postgres database.
+4. Start the app:
 
-5. **Run the development server**:
    ```bash
    npm run dev
    ```
 
-6. **Access the app**:
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+5. Open [http://localhost:3000](http://localhost:3000).
 
-## 📁 Repository Structure
+<details>
+<summary>Project layout, demo login, and notes</summary>
 
-- `src/app/api`: Backend routes for transactions, AI vision, and auth.
-- `src/components`: UI components (Glassmorphism containers, charts, tables).
-- `src/lib`: Core logic (CSV parser, categorization engine, AI utilities).
-- `schema.sql`: Database schema definition.
+- `client/` — Next.js 16 app (App Router, React 19, TypeScript, NextAuth, Chart.js, `pg`, Gemini via `@google/generative-ai`).
+- `server/` — separate Express backend (JWT, `pg`, Gemini).
+- `schema.sql` — PostgreSQL schema for users, categories, transactions, rules, recurring payments, and category memory.
+- `client/seed_user.js` — creates a demo user (`demo@spendintel.com`) when `DATABASE_URL` is set. For local testing, sign-in accepts the password `password` for seeded/demo users.
 
-## 🛡 Security & Reliability
+Notes: duplicate transactions are skipped with a SHA-256 hash of the transaction data per user. Never commit your `.env` file or API keys.
 
-- **Hashing**: Every transaction is uniquely hashed (`user_id + date + amount + description`) to ensure zero duplicates.
-- **Validation**: Strict server-side validation for all file and image uploads.
-- **Auth**: Secure session management via NextAuth.
-
-## 🔮 Roadmap
-
-- [ ] Interactive Category Editing
-- [ ] Multi-Currency Support
-- [ ] Custom Subscriptions Detection
-- [ ] Detailed Trend Analysis (6-12 month views)
-
----
-
-Built with 🤍 for better financial intelligence.
+</details>
